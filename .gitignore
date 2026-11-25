@@ -1,0 +1,21 @@
+# State Terraform (contient les mots de passe en clair)
+*.tfstate
+*.tfstate.*
+
+# Dossier des plugins
+.terraform/
+
+# Plans enregistrés
+*.tfplan
+tfplan
+
+# Fichiers de valeurs avec secrets (on garde seulement l'exemple)
+*.tfvars
+!exemple.tfvars.example
+secrets.auto.tfvars
+
+# Preuves du contrôleur
+.passation-tf-005/
+
+# Logs
+crash.log
