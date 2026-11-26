@@ -1,0 +1,9 @@
+# Copie ce fichier en "mes-valeurs.tfvars" puis adapte-le.
+# Le mot de passe va dans secrets.auto.tfvars, jamais dans Git :
+#   echo "mot_de_passe_base = \"$(openssl rand -hex 12)\"" > secrets.auto.tfvars
+
+prefixe        = "m5-amadou"
+environnement  = "laboratoire"
+port_public    = 8085
+adresse_ecoute = "127.0.0.1"
+image_livredor = "livredor-m5:1.0"
