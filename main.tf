@@ -23,3 +23,33 @@ module "livredor" {
   utilisateur_base  = var.utilisateur_base
   mot_de_passe_base = var.mot_de_passe_base
 }
+
+# Image nginx partagée (page de statut, puis proxy)
+resource "docker_image" "nginx" {
+  name         = var.image_nginx
+  keep_locally = true
+}
+
+# Page de statut : réutilisation du module boutique, sans port publié
+module "statut" {
+  source = "./modules/boutique"
+
+  nom          = "${var.prefixe}-statut"
+  image        = docker_image.nginx.image_id
+  reseau       = docker_network.frontal.name
+  publier_port = false
+  cle          = var.cle_factice
+  redemarrage  = var.redemarrage
+
+  page = <<-HTML
+    <!doctype html>
+    <html lang="fr">
+    <head><meta charset="utf-8"><title>Statut</title></head>
+    <body>
+      <h1>Mission 5 Terraform</h1>
+      <p>Pseudo : amadou</p>
+      <p>Environnement : ${var.environnement}</p>
+    </body>
+    </html>
+  HTML
+}

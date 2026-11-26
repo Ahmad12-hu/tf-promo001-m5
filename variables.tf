@@ -51,3 +51,22 @@ variable "mot_de_passe_base" {
   type        = string
   sensitive   = true
 }
+
+variable "image_nginx" {
+  description = "Image nginx (page de statut et proxy)"
+  type        = string
+  default     = "nginx:1.27-alpine"
+}
+
+variable "cle_factice" {
+  description = "Clé factice d'essai pour le module boutique (pas un vrai secret)"
+  type        = string
+  sensitive   = true
+  default     = "cle-factice-m5"
+}
+
+variable "redemarrage" {
+  description = "Politique de redémarrage des conteneurs"
+  type        = string
+  default     = "unless-stopped"
+}
