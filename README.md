@@ -87,3 +87,18 @@ Seul le proxy publie un port sur la machine.
     terraform apply
 
 Routes : `http://127.0.0.1:<port>/` (livre d'or) et `http://127.0.0.1:<port>/statut/` (statut).
+
+## Incident : deux moteurs Docker (tentative échouée de la copie propre)
+
+- Symptôme : la route de la pile 1 répondait `504`, `docker ps` ne montrait plus ses conteneurs,
+  et l'`apply` de la copie propre s'est arrêté à 7 ressources sur 10 (image `livredor-m5:1.0` introuvable).
+- Cause : le paquet snap `docker` a été installé en plus du paquet apt `docker.io`. Le snap a
+  remplacé le socket `/run/docker.sock` : ma commande `docker` et Terraform parlaient à un second
+  moteur, vide, alors que la pile 1 tournait toujours sur le moteur apt.
+- Vérifications : deux processus `dockerd`, socket daté de l'installation du snap, volume
+  `m5-amadou-pgdata` visible seulement dans `/var/lib/docker` (moteur apt).
+- Correction : `snap stop --disable docker` (sans désinstaller), puis redémarrage de `docker.socket`
+  et `docker`. Aucune donnée supprimée.
+- Preuve après correction : 4 conteneurs `Up`, route 200, message conservé, plan avec code de sortie 0.
+- Prévention : n'avoir qu'un seul moteur Docker (`docker context ls` et `ps aux | grep dockerd`).
+- La copie `tf-promo001-m5-copie` est conservée telle quelle comme tentative échouée.
