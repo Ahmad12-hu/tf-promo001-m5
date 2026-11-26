@@ -70,3 +70,9 @@ variable "redemarrage" {
   type        = string
   default     = "unless-stopped"
 }
+
+variable "adresse_ecoute" {
+  description = "Adresse sur laquelle le proxy publie son port (127.0.0.1 = ta machine seulement)"
+  type        = string
+  default     = "127.0.0.1"
+}

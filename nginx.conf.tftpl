@@ -1,0 +1,27 @@
+server {
+  listen 80;
+
+  # Résolveur embarqué de Docker, réévalué toutes les ${delai_resolveur} s
+  resolver 127.0.0.11 valid=${delai_resolveur}s ipv6=off;
+
+  # /statut sans barre finale : on redirige vers /statut/
+  location = /statut {
+    return 301 $scheme://$http_host/statut/;
+  }
+
+  # /statut/... : on retire le préfixe avant de transmettre
+  location /statut/ {
+    set $amont_statut http://${hote_statut}:${port_statut};
+    rewrite ^/statut/?(.*)$ /$1 break;
+    proxy_pass $amont_statut;
+    proxy_set_header Host $host;
+  }
+
+  # Tout le reste : le livre d'or
+  location / {
+    set $amont_livredor http://${hote_livredor}:${port_livredor};
+    proxy_pass $amont_livredor;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+  }
+}
