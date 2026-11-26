@@ -59,4 +59,31 @@ Seul le proxy publie un port sur la machine.
 ### Limites
 - `prevent_destroy` protège contre une erreur Terraform, pas contre une perte de disque.
 - Un volume persistant n'est pas une sauvegarde.
-- Aucune sauvegarde n'a encore été restaurée : la reprise n'est donc pas vérifiée.
+- La sauvegarde a été restaurée dans une base de test, sur la même machine et avec le même moteur : pas de test sur une machine vierge.
+
+### Exécuté en plus
+- Sauvegarde : `pg_dump` (97 lignes, message témoin présent), fichier gardé hors du dépôt.
+- Restauration : dans une base temporaire `test_restauration` (message retrouvé), base de
+  production inchangée, base temporaire supprimée, puis plan à code de sortie 0.
+
+## Prérequis pour repartir d'un dossier neuf
+
+- Linux avec Docker (conteneurs Linux), Terraform 1.5 ou plus, Git, curl.
+- Mon utilisateur doit être dans le groupe `docker`.
+- L'image du livre d'or doit exister sur le moteur Docker utilisé. Elle n'est pas téléchargée :
+  1. `git clone https://github.com/MeganeFarelle/livredor-promo001.git livredor-src`
+  2. `cp image/Dockerfile image/.dockerignore livredor-src/`
+  3. `cd livredor-src && docker build -t livredor-m5:1.0 .`
+- Le mot de passe de la base va dans `secrets.auto.tfvars` (ignoré par Git) :
+  `echo "mot_de_passe_base = \"$(openssl rand -hex 12)\"" > secrets.auto.tfvars`
+- Les réglages propres à une copie (préfixe, port) vont dans `local.auto.tfvars` (ignoré par Git),
+  sur le modèle de `exemple.tfvars.example`.
+
+## Démarrer
+
+    terraform init
+    terraform validate
+    terraform plan
+    terraform apply
+
+Routes : `http://127.0.0.1:<port>/` (livre d'or) et `http://127.0.0.1:<port>/statut/` (statut).
